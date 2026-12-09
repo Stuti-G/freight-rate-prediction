@@ -12,7 +12,7 @@ python -m pip install -r requirements.txt
 python src/train.py
 
 # 2. Validate the outputs and generate the December chart
-python score.py \
+python src/scripts/score.py \
   --predictions validation_predictions.csv \
   --december-predictions december-chart-inputs-predicted.csv \
   --output-dir outputs/scorer-results
@@ -37,7 +37,7 @@ Python 3.10+ recommended. All input files are already in `data/`.
 data/                 Provided inputs (train-test, validation, templates, December inputs)
 src/features.py       Cleaning and feature engineering
 src/train.py          Outlier detection, time-split validation, final fit, predictions
-score.py              Provided scorer (unmodified)
+src/scripts/score.py  Provided scorer (unmodified)
 outputs/              Validation results and scorer chart
 ```
 
@@ -57,18 +57,20 @@ outputs/              Validation results and scorer chart
 | 1 | Jan–Jun | Jul–Aug |
 | 2 | Jan–Aug | Sep–Oct |
 
-**Results (mean of 2 folds)**
+**Results** (MAE in $, MAPE in %; fold 1 = Jan–Jun → Jul–Aug, fold 2 = Jan–Aug → Sep–Oct)
 
-| Model | MAE ($) | MAPE % |
-|---|---|---|
-| A. Ridge on logs (baseline) | 66.8 | 2.98 |
-| B. LightGBM, raw labels | 75.4 | 3.36 |
-| **C. LightGBM, outliers removed (chosen)** | **53.2** | **2.31** |
-| D. C + `market_index` | 75.1 | 3.30 |
-| E. C without day of week | 54.6 | 2.37 |
+| Model | Fold 1 MAE | Fold 1 MAPE | Fold 2 MAE | Fold 2 MAPE | Mean MAE | Mean MAPE |
+|---|---|---|---|---|---|---|
+| A. Ridge on logs (baseline) | 72.9 | 3.3 | 60.8 | 2.7 | 66.8 | 2.98 |
+| B. LightGBM, raw labels | 87.8 | 3.9 | 63.0 | 2.8 | 75.4 | 3.36 |
+| **C. LightGBM, outliers removed (chosen)** | **71.3** | **3.1** | **35.2** | **1.5** | **53.2** | **2.31** |
+| D. C + `market_index` | 56.6 | 2.7 | 93.5 | 3.9 | 75.1 | 3.29 |
+| E. C without day of week | 72.8 | 3.2 | 36.3 | 1.5 | 54.6 | 2.37 |
 
-- Removing outliers cuts MAE by about 29% vs raw labels.
-- `market_index` helps fold 1 but hurts fold 2 badly, so it is excluded as unstable over time.
+- Removing mislabeled rows (B → C) cuts MAE by 19% on fold 1 and 44% on fold 2 (29% on the mean).
+- On fold 1, C is only slightly better than ridge on MAE (71.3 vs 72.9). On fold 2, which is closest to the Nov–Dec validation period, C is far better (35.2 vs 60.8).
+- `market_index` (D) is best on fold 1 (56.6) but worst on fold 2 (93.5), so its effect is unstable over time and it is excluded.
+- Day of week (E) helps a little on both folds, so it is kept.
 
 **Final model:** refit on all cleaned development data, average of 3 seeds, predictions converted back with `exp`.
 
