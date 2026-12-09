@@ -78,7 +78,7 @@ def main():
     models = [fit(X[keep], y[keep], seed=s) for s in SEEDS]
     predict = lambda Xn: np.exp(np.mean([m.predict(Xn) for m in models], axis=0))
     pred = pd.DataFrame({"load_id": va["load_id"], "predicted_rate": predict(build(va, cats)).round(2)})
-    tmpl = pd.read_csv(DATA / "validation_predictions-template.csv")
+    tmpl = pd.read_csv(DATA / "validation-predictions-template.csv")
     assert list(tmpl["load_id"]) == list(pred["load_id"]), "ID order mismatch"
     pred.to_csv(ROOT / "validation_predictions.csv", index=False)
     print("\nvalidation predictions:", pred.predicted_rate.describe().round(1).to_dict())
