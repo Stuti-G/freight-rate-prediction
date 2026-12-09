@@ -73,10 +73,3 @@ outputs/              Validation results and scorer chart
 **Final model:** refit on all cleaned development data, average of 3 seeds, predictions converted back with `exp`.
 
 **December chart:** each day uses that day's median `quote_signal` from the validation loads, and the weekday comes from the date.
-
-## Limitations
-- One year of data, so Nov–Dec seasonality cannot be learned directly.
-- Unpredictable mislabeled rows in the validation labels, if present, will dominate squared-error metrics for any model.
-
-## Links
-- Loom walkthrough: _add link_
